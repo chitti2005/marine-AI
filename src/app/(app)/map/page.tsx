@@ -49,6 +49,10 @@ export default function MapQueryPage() {
 
   useEffect(() => {
     async function loadMarkers() {
+      if (!db) {
+        console.log("Firestore not available");
+        return;
+      }
       try {
         const snap = await getDocs(collection(db, "fisheries_data"));
         const docs = snap.docs
@@ -69,17 +73,16 @@ export default function MapQueryPage() {
         console.error("Error loading markers from Firestore:", error);
       }
     }
-    if (db) {
-        loadMarkers();
-    }
+    loadMarkers();
   }, []);
 
 
-  if (!apiKey) {
+  if (!apiKey || apiKey === 'your_api_key_here') {
     return (
-      <div className="flex h-full w-full items-center justify-center">
-        <p className="text-destructive">
-          Google Maps API key is missing. Please add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to your .env file.
+      <div className="flex h-full w-full items-center justify-center rounded-lg border bg-card p-4">
+        <p className="text-center text-destructive">
+          Google Maps API key is missing or invalid. <br />
+          Please add <code className="bg-muted px-1 py-0.5 rounded-sm">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> to your <code className="bg-muted px-1 py-0.5 rounded-sm">.env</code> file and restart your server.
         </p>
       </div>
     );
