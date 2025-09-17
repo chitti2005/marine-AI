@@ -8,11 +8,17 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Hand, MapPinned, MousePointer, Trash2 } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 
-const mapImage = PlaceHolderImages.find((img) => img.id === "map-background");
+// Using a static map image from Mapbox. 
+// In a real application, you would use a dynamic map library like Mapbox GL JS, Leaflet, or Google Maps.
+// For the purpose of this prototype, we are using a static image.
+// This is a public access token for demonstration purposes.
+const MAPBOX_ACCESS_TOKEN = "pk.eyJ1IjoiZGV2LWZpcmViYXNlIiwiYSI6ImNseXM1bDBuaTB4aDEyanF1Mnp3bTVyZDYifQ.36w5T_4a2-yrZ2Q1v3Z3uw";
+const mapImageUrl = `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/-70.9,42.3,9,0/1200x800?access_token=${MAPBOX_ACCESS_TOKEN}`;
+const mapImageDescription = "Satellite view of the North Atlantic Ocean.";
+const mapImageHint = "ocean satellite";
 
 export default function MapQueryPage() {
   return (
@@ -27,15 +33,13 @@ export default function MapQueryPage() {
       </div>
       <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="relative col-span-1 lg:col-span-2 overflow-hidden">
-          {mapImage && (
             <Image
-              src={mapImage.imageUrl}
-              alt={mapImage.description}
+              src={mapImageUrl}
+              alt={mapImageDescription}
               fill
               className="object-cover"
-              data-ai-hint={mapImage.imageHint}
+              data-ai-hint={mapImageHint}
             />
-          )}
           <div className="absolute top-4 left-4 flex gap-2 rounded-lg bg-background/80 p-2 backdrop-blur-sm">
             <Button variant="secondary" size="icon">
               <Hand className="h-4 w-4" />
