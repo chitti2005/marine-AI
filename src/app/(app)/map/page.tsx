@@ -1,4 +1,5 @@
-import Image from "next/image";
+"use client";
+
 import {
   Card,
   CardContent,
@@ -10,17 +11,31 @@ import { Button } from "@/components/ui/button";
 import { Hand, MapPinned, MousePointer, Trash2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
+import { GoogleMap, LoadScript } from "@react-google-maps/api";
 
-// Using a static map image from Mapbox. 
-// In a real application, you would use a dynamic map library like Mapbox GL JS, Leaflet, or Google Maps.
-// For the purpose of this prototype, we are using a static image.
-// This is a public access token for demonstration purposes.
-const MAPBOX_ACCESS_TOKEN = "pk.eyJ1IjoiZGV2LWZpcmViYXNlIiwiYSI6ImNseXM1bDBuaTB4aDEyanF1Mnp3bTVyZDYifQ.36w5T_4a2-yrZ2Q1v3Z3uw";
-const mapImageUrl = `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/-45,45,3/1200x800?access_token=${MAPBOX_ACCESS_TOKEN}`;
-const mapImageDescription = "Satellite view of the North Atlantic Ocean.";
-const mapImageHint = "ocean satellite";
+const mapContainerStyle = {
+  width: "100%",
+  height: "100%",
+};
+
+const center = {
+  lat: 45,
+  lng: -45,
+};
 
 export default function MapQueryPage() {
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+  if (!apiKey) {
+    return (
+      <div className="flex h-full w-full items-center justify-center">
+        <p className="text-destructive">
+          Google Maps API key is missing. Please add it to your .env file.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-[calc(100vh-5rem)] w-full flex-col gap-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -33,13 +48,18 @@ export default function MapQueryPage() {
       </div>
       <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="relative col-span-1 lg:col-span-2 overflow-hidden">
-            <Image
-              src={mapImageUrl}
-              alt={mapImageDescription}
-              fill
-              className="object-cover"
-              data-ai-hint={mapImageHint}
-            />
+          <LoadScript googleMapsApiKey={apiKey}>
+            <GoogleMap
+              mapContainerStyle={mapContainerStyle}
+              center={center}
+              zoom={4}
+              options={{
+                mapTypeId: 'satellite',
+              }}
+            >
+              {/* Markers or other map components can be added here */}
+            </GoogleMap>
+          </LoadScript>
           <div className="absolute top-4 left-4 flex gap-2 rounded-lg bg-background/80 p-2 backdrop-blur-sm">
             <Button variant="secondary" size="icon">
               <Hand className="h-4 w-4" />
@@ -47,7 +67,7 @@ export default function MapQueryPage() {
             <Button variant="default" size="icon">
               <MousePointer className="h-4 w-4" />
             </Button>
-             <Button variant="secondary" size="icon">
+            <Button variant="secondary" size="icon">
               <MapPinned className="h-4 w-4" />
             </Button>
             <Button variant="destructive" size="icon">
@@ -72,14 +92,35 @@ export default function MapQueryPage() {
                   <div key={i} className="rounded-lg border p-3">
                     <div className="flex justify-between items-start">
                       <p className="font-semibold">
-                        {i % 3 === 0 ? "Fisheries Sighting" : i % 3 === 1 ? "Oceanographic Reading" : "eDNA Sample"}
+                        {i % 3 === 0
+                          ? "Fisheries Sighting"
+                          : i % 3 === 1
+                          ? "Oceanographic Reading"
+                          : "eDNA Sample"}
                       </p>
-                       <Badge variant={i % 3 === 0 ? "default" : i % 3 === 1 ? "secondary" : "outline"} className="capitalize">
-                         {i % 3 === 0 ? "Fisheries" : i % 3 === 1 ? "Ocean" : "Molecular"}
-                       </Badge>
+                      <Badge
+                        variant={
+                          i % 3 === 0
+                            ? "default"
+                            : i % 3 === 1
+                            ? "secondary"
+                            : "outline"
+                        }
+                        className="capitalize"
+                      >
+                        {i % 3 === 0
+                          ? "Fisheries"
+                          : i % 3 === 1
+                          ? "Ocean"
+                          : "Molecular"}
+                      </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {i % 3 === 0 ? "Gadus morhua (Atlantic Cod)" : i % 3 === 1 ? "Temp: 15.6°C, Sal: 34.8 PSU" : "Sequence ID: MOL_5821"}
+                      {i % 3 === 0
+                        ? "Gadus morhua (Atlantic Cod)"
+                        : i % 3 === 1
+                        ? "Temp: 15.6°C, Sal: 34.8 PSU"
+                        : "Sequence ID: MOL_5821"}
                     </p>
                     <p className="text-xs text-muted-foreground mt-2">
                       Lat: 42.3601, Lon: -71.0589
