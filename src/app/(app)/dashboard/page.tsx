@@ -50,9 +50,10 @@ import {
 import { mockFisheriesData, mockOceanographicData, mockRecentSightings } from "@/lib/mock-data";
 import { Activity, CalendarIcon, Fish, Thermometer, Waves } from "lucide-react";
 import { format } from "date-fns";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { DateRange } from "react-day-picker";
 import { Chatbot } from "@/components/chatbot";
+import type { Timestamp } from "firebase/firestore";
 
 const oceanographicChartData = mockOceanographicData.map((d) => ({
   month: format(d.date_time.toDate(), "MMM"),
@@ -61,6 +62,16 @@ const oceanographicChartData = mockOceanographicData.map((d) => ({
 }));
 
 const fisheriesChartData = mockFisheriesData;
+
+function ClientFormattedDate({ date }: { date: Timestamp }) {
+  const [formattedDate, setFormattedDate] = useState("");
+
+  useEffect(() => {
+    setFormattedDate(format(date.toDate(), "PPpp"));
+  }, [date]);
+
+  return <>{formattedDate}</>;
+}
 
 export default function DashboardPage() {
   const [date, setDate] = useState<DateRange | undefined>({
@@ -232,7 +243,9 @@ export default function DashboardPage() {
                     <TableCell className="text-muted-foreground">{sighting.species_name}</TableCell>
                     <TableCell className="text-right">{sighting.abundance}</TableCell>
                     <TableCell>{`${sighting.location.latitude.toFixed(4)}, ${sighting.location.longitude.toFixed(4)}`}</TableCell>
-                    <TableCell>{format(sighting.date_time.toDate(), "PPpp")}</TableCell>
+                    <TableCell>
+                        <ClientFormattedDate date={sighting.date_time} />
+                    </TableCell>
                     </TableRow>
                 ))}
                 </TableBody>
