@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
 import {
   Card,
   CardContent,
@@ -11,26 +12,74 @@ import { Button } from "@/components/ui/button";
 import { Hand, MapPinned, MousePointer, Trash2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { GoogleMap, LoadScript } from "@react-google-maps/api";
+import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
+import { collection, getDocs, GeoPoint } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 const mapContainerStyle = {
   width: "100%",
   height: "100%",
 };
 
-const center = {
-  lat: 45,
-  lng: -45,
-};
+interface MapMarker {
+    id: string;
+    lat: number;
+    lng: number;
+    label: string;
+}
 
 export default function MapQueryPage() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+  const [center, setCenter] = useState({ lat: 20.5937, lng: 78.9629 });
+  const [zoom, setZoom] = useState(4);
+  const [markers, setMarkers] = useState<MapMarker[]>([]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            setCenter({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+            setZoom(8);
+        },
+        () => {}
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    async function loadMarkers() {
+      try {
+        const snap = await getDocs(collection(db, "fisheries_data"));
+        const docs = snap.docs
+          .map(d => {
+            const data = d.data();
+            const location = data.location as GeoPoint | undefined;
+            if (!location?.latitude || !location?.longitude) return null;
+            return {
+              id: d.id,
+              lat: location.latitude,
+              lng: location.longitude,
+              label: data.species_name || ""
+            };
+          })
+          .filter((m): m is MapMarker => m !== null);
+        setMarkers(docs);
+      } catch (error) {
+        console.error("Error loading markers from Firestore:", error);
+      }
+    }
+    if (db) {
+        loadMarkers();
+    }
+  }, []);
+
 
   if (!apiKey) {
     return (
       <div className="flex h-full w-full items-center justify-center">
         <p className="text-destructive">
-          Google Maps API key is missing. Please add it to your .env file.
+          Google Maps API key is missing. Please add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY to your .env file.
         </p>
       </div>
     );
@@ -52,12 +101,12 @@ export default function MapQueryPage() {
             <GoogleMap
               mapContainerStyle={mapContainerStyle}
               center={center}
-              zoom={4}
+              zoom={zoom}
               options={{
                 mapTypeId: 'satellite',
               }}
             >
-              {/* Markers or other map components can be added here */}
+              {markers.map(m => <Marker key={m.id} position={{ lat: m.lat, lng: m.lng }} />)}
             </GoogleMap>
           </LoadScript>
           <div className="absolute top-4 left-4 flex gap-2 rounded-lg bg-background/80 p-2 backdrop-blur-sm">
