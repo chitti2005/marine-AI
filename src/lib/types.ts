@@ -78,3 +78,12 @@ export interface AnalyticsResult {
   results: Record<string, any>;
   created_at: Timestamp;
 }
+
+// 8. chat_messages
+export interface ChatMessage {
+    message_id: string;
+    user_id?: string; // Optional for bot messages
+    role: 'user' | 'bot';
+    message_text: string;
+    timestamp: Date | Timestamp;
+}

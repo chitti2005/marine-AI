@@ -52,6 +52,7 @@ import { Activity, CalendarIcon, Fish, Thermometer, Waves } from "lucide-react";
 import { format } from "date-fns";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
+import { Chatbot } from "@/components/chatbot";
 
 const oceanographicChartData = mockOceanographicData.map((d) => ({
   month: format(d.date_time.toDate(), "MMM"),
@@ -164,78 +165,83 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Oceanographic Trends</CardTitle>
-            <CardDescription>Monthly average temperature and salinity.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={{}} className="h-[300px] w-full">
-              <LineChart data={oceanographicChartData}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                <YAxis yAxisId="left" orientation="left" stroke="hsl(var(--chart-1))" />
-                <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--chart-2))" />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                 <ChartLegend content={<ChartLegendContent />} />
-                <Line yAxisId="left" dataKey="temperature" type="monotone" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={false} name="Temperature (°C)"/>
-                <Line yAxisId="right" dataKey="salinity" type="monotone" stroke="hsl(var(--chart-2))" strokeWidth={2} dot={false} name="Salinity (PSU)" />
-              </LineChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Fisheries Abundance</CardTitle>
-            <CardDescription>Total abundance by common species.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={{}} className="h-[300px] w-full">
-               <BarChart data={fisheriesChartData} layout="vertical" margin={{ left: 20 }}>
-                <CartesianGrid horizontal={false} />
-                <YAxis dataKey="common_name" type="category" tickLine={false} axisLine={false} tickMargin={8} width={120} />
-                <XAxis type="number" hide />
-                <Tooltip cursor={{fill: 'hsl(var(--muted))'}} content={<ChartTooltipContent hideLabel />} />
-                <Bar dataKey="abundance" fill="hsl(var(--chart-1))" radius={4} />
-              </BarChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-      </div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2 grid gap-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card>
+            <CardHeader>
+                <CardTitle>Oceanographic Trends</CardTitle>
+                <CardDescription>Monthly average temperature and salinity.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ChartContainer config={{}} className="h-[300px] w-full">
+                <LineChart data={oceanographicChartData}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
+                    <YAxis yAxisId="left" orientation="left" stroke="hsl(var(--chart-1))" />
+                    <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--chart-2))" />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <ChartLegend content={<ChartLegendContent />} />
+                    <Line yAxisId="left" dataKey="temperature" type="monotone" stroke="hsl(var(--chart-1))" strokeWidth={2} dot={false} name="Temperature (°C)"/>
+                    <Line yAxisId="right" dataKey="salinity" type="monotone" stroke="hsl(var(--chart-2))" strokeWidth={2} dot={false} name="Salinity (PSU)" />
+                </LineChart>
+                </ChartContainer>
+            </CardContent>
+            </Card>
+            <Card>
+            <CardHeader>
+                <CardTitle>Fisheries Abundance</CardTitle>
+                <CardDescription>Total abundance by common species.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ChartContainer config={{}} className="h-[300px] w-full">
+                <BarChart data={fisheriesChartData} layout="vertical" margin={{ left: 20 }}>
+                    <CartesianGrid horizontal={false} />
+                    <YAxis dataKey="common_name" type="category" tickLine={false} axisLine={false} tickMargin={8} width={120} />
+                    <XAxis type="number" hide />
+                    <Tooltip cursor={{fill: 'hsl(var(--muted))'}} content={<ChartTooltipContent hideLabel />} />
+                    <Bar dataKey="abundance" fill="hsl(var(--chart-1))" radius={4} />
+                </BarChart>
+                </ChartContainer>
+            </CardContent>
+            </Card>
+        </div>
 
-       <Card>
-        <CardHeader>
-          <CardTitle>Recent Sightings</CardTitle>
-          <CardDescription>
-            Latest fisheries data records from the field.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Common Name</TableHead>
-                <TableHead>Species Name</TableHead>
-                <TableHead className="text-right">Abundance</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Date &amp; Time</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {mockRecentSightings.map((sighting) => (
-                <TableRow key={sighting.record_id}>
-                  <TableCell className="font-medium">{sighting.common_name}</TableCell>
-                  <TableCell className="text-muted-foreground">{sighting.species_name}</TableCell>
-                  <TableCell className="text-right">{sighting.abundance}</TableCell>
-                  <TableCell>{`${sighting.location.latitude.toFixed(4)}, ${sighting.location.longitude.toFixed(4)}`}</TableCell>
-                  <TableCell>{format(sighting.date_time.toDate(), "PPpp")}</TableCell>
+        <Card>
+            <CardHeader>
+            <CardTitle>Recent Sightings</CardTitle>
+            <CardDescription>
+                Latest fisheries data records from the field.
+            </CardDescription>
+            </CardHeader>
+            <CardContent>
+            <Table>
+                <TableHeader>
+                <TableRow>
+                    <TableHead>Common Name</TableHead>
+                    <TableHead>Species Name</TableHead>
+                    <TableHead className="text-right">Abundance</TableHead>
+                    <TableHead>Location</TableHead>
+                    <TableHead>Date &amp; Time</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                </TableHeader>
+                <TableBody>
+                {mockRecentSightings.map((sighting) => (
+                    <TableRow key={sighting.record_id}>
+                    <TableCell className="font-medium">{sighting.common_name}</TableCell>
+                    <TableCell className="text-muted-foreground">{sighting.species_name}</TableCell>
+                    <TableCell className="text-right">{sighting.abundance}</TableCell>
+                    <TableCell>{`${sighting.location.latitude.toFixed(4)}, ${sighting.location.longitude.toFixed(4)}`}</TableCell>
+                    <TableCell>{format(sighting.date_time.toDate(), "PPpp")}</TableCell>
+                    </TableRow>
+                ))}
+                </TableBody>
+            </Table>
+            </CardContent>
+        </Card>
+        </div>
+        <Chatbot />
+      </div>
     </div>
   );
 }

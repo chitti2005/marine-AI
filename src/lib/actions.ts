@@ -15,6 +15,11 @@ import {
     HarmonizeSpeciesNamesInput, 
     HarmonizeSpeciesNamesOutput 
 } from "@/ai/flows/harmonize-species-names";
+import {
+    chat,
+    ChatInput,
+    ChatOutput
+} from "@/ai/flows/chatbot";
 
 export async function identifySpeciesAction(
   input: IdentifySpeciesFromOtolithInput
@@ -59,4 +64,15 @@ export async function harmonizeSpeciesAction(
     };
   }
   return result;
+}
+
+export async function chatAction(
+    input: ChatInput
+): Promise<ChatOutput> {
+    // In a real application, you would save the user's message to Firestore here.
+    // Then, you'd call the Genkit flow.
+    const result = await chat(input);
+    // After getting the response, you would save the bot's message to Firestore.
+    // For this prototype, we're skipping the Firestore steps and just returning the AI response.
+    return result;
 }
