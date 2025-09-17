@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/ai-species-identification.ts';
+import '@/ai/flows/edna-barcode-matching.ts';
+import '@/ai/flows/harmonize-species-names.ts';
