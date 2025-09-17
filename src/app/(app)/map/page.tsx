@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 // For the purpose of this prototype, we are using a static image.
 // This is a public access token for demonstration purposes.
 const MAPBOX_ACCESS_TOKEN = "pk.eyJ1IjoiZGV2LWZpcmViYXNlIiwiYSI6ImNseXM1bDBuaTB4aDEyanF1Mnp3bTVyZDYifQ.36w5T_4a2-yrZ2Q1v3Z3uw";
-const mapImageUrl = `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/-70.9,42.3,9,0/1200x800?access_token=${MAPBOX_ACCESS_TOKEN}`;
+const mapImageUrl = `https://api.mapbox.com/styles/v1/mapbox/satellite-v9/static/-45,45,3/1200x800?access_token=${MAPBOX_ACCESS_TOKEN}`;
 const mapImageDescription = "Satellite view of the North Atlantic Ocean.";
 const mapImageHint = "ocean satellite";
 
