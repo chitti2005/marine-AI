@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -12,9 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Hand, MapPinned, MousePointer, Trash2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { GoogleMap, LoadScript, Marker } from "@react-google-maps/api";
+import { useJsApiLoader, GoogleMap, Marker } from "@react-google-maps/api";
 import { collection, getDocs, GeoPoint } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const mapContainerStyle = {
   width: "100%",
@@ -30,6 +32,11 @@ interface MapMarker {
 
 export default function MapQueryPage() {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: apiKey || ""
+  });
 
   const [center, setCenter] = useState({ lat: 20.5937, lng: 78.9629 });
   const [zoom, setZoom] = useState(4);
@@ -100,7 +107,7 @@ export default function MapQueryPage() {
       </div>
       <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="relative col-span-1 lg:col-span-2 overflow-hidden">
-          <LoadScript googleMapsApiKey={apiKey}>
+          {isLoaded ? (
             <GoogleMap
               mapContainerStyle={mapContainerStyle}
               center={center}
@@ -111,7 +118,9 @@ export default function MapQueryPage() {
             >
               {markers.map(m => <Marker key={m.id} position={{ lat: m.lat, lng: m.lng }} />)}
             </GoogleMap>
-          </LoadScript>
+          ) : (
+             <Skeleton className="h-full w-full" />
+          )}
           <div className="absolute top-4 left-4 flex gap-2 rounded-lg bg-background/80 p-2 backdrop-blur-sm">
             <Button variant="secondary" size="icon">
               <Hand className="h-4 w-4" />
